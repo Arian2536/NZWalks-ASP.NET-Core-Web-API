@@ -1,10 +1,7 @@
-using System.Reflection.Metadata.Ecma335;
-using System.Security.Permissions;
-using Microsoft.AspNetCore.Authorization.Infrastructure;
-using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
 using NZWalks.API.Data;
 using NZWalks.API.Models.Domain;
+using NZWalks.API.Models.DTO;
 
 namespace NZWalks.API.Controllers
 {
@@ -53,19 +50,39 @@ namespace NZWalks.API.Controllers
                 }
             }; */
 
-            var regions = dbContext.Regions.ToList();
 
-            return Ok(regions);
+             // Get Data from Database - Domain models
+            var regionsDomain = dbContext.Regions.ToList();
+            
+            
+            // Map Domain Models to DTOs
+            var regionsDto = new List<RegionDto>();
+            foreach (var regionDomain in regionsDomain)
+            {
+                regionsDto.Add(new RegionDto()
+                {
+                    
+                    Id = regionDomain.Id,
+                    Code = regionDomain.Code,
+                    Name = regionDomain.Name,
+                    RegionImageUrl = regionDomain.RegionImageUrl    
+                });
+
+            }
+
+            // Retun DTOs
+            return Ok(regionsDto);
         }
 
 
         // GET SINGLE REGION (Get Region By ID)
-       // GET: http://localhost:5066/api/regions/{id}
+        // GET: http://localhost:5066/api/regions/{id}
        [HttpGet]
        [Route("{id:Guid}")]
        public IActionResult GetById([FromRoute] Guid id)
         {
            // var region =  dbContext.Regions.Find(id);
+            // Get egion Domain Model From Database
             var region =  dbContext.Regions.FirstOrDefault(x => x.Id == id);
             
             if (region == null)
@@ -73,10 +90,20 @@ namespace NZWalks.API.Controllers
             return NotFound();
             }
 
-            return Ok(region);
+            // Map/Convert Region Domain Model to Region DTO
+            var regionDto = new RegionDto
+            {
+                    Id = region.Id,
+                    Code =  region.Code,
+                    Name = region.Name,
+                    RegionImageUrl = region.RegionImageUrl          
+            };
+
+            // Return DTO back to client
+            return Ok(regionDto);
 
             
-        }
+        } 
     }
 
 }
