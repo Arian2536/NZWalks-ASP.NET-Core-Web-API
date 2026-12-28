@@ -133,7 +133,7 @@ namespace NZWalks.API.Controllers
             };
 
 
-           return CreatedAtAction(nameof(GetById), new {id = regionDomainModel.Id }, regionDomainModel);
+           return CreatedAtAction(nameof(GetById), new { id = regionDto.Id }, regionDto);
         }
     }
 
