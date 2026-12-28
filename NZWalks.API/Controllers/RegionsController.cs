@@ -83,6 +83,8 @@ namespace NZWalks.API.Controllers
         {
            // var region =  dbContext.Regions.Find(id);
             // Get egion Domain Model From Database
+
+           
             var region =  dbContext.Regions.FirstOrDefault(x => x.Id == id);
             
             if (region == null)
@@ -104,6 +106,35 @@ namespace NZWalks.API.Controllers
 
             
         } 
+         // POST To Create New Region
+        // POST: http://localhost:5066/api/regions
+        [HttpPost]
+        public IActionResult Create([FromBody] AddRegionRequestDto addRegionRequestDto)
+        {
+           //  Map or Convert DTO to Domain Model
+           var regionDomainModel = new Region
+           {
+               Code = addRegionRequestDto.Code,
+               Name = addRegionRequestDto.Name,
+               RegionImageUrl = addRegionRequestDto.RegionImageUrl,
+
+           };
+           // Use Domain Model to create Region
+           dbContext.Regions.Add(regionDomainModel);
+           dbContext.SaveChanges();
+
+            // Map Domain model back to DTO
+            var regionDto = new RegionDto
+            {
+                Id = regionDomainModel.Id,
+                Code = regionDomainModel.Code,
+                Name = regionDomainModel.Name,
+                RegionImageUrl = regionDomainModel.RegionImageUrl
+            };
+
+
+           return CreatedAtAction(nameof(GetById), new {id = regionDomainModel.Id }, regionDomainModel);
+        }
     }
 
 }
